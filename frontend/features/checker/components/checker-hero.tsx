@@ -9,18 +9,17 @@ import { usePrefersReducedMotion } from "@/features/shared/motion/motion";
  *  right. The headline wears the checker's own three sentence colours, the same ones the result uses. */
 const FACTS = ["Free to use", "Your text is not stored"];
 
-/** Four of the seven sentences of one real run of the model (a casual story about moving flat). The scores are what
- *  the model returned for the whole passage, and the verdict it gave was "Likely human". */
+/** A real run of the model on a public-domain passage (Darwin): the scores are what it returned, and the verdict it
+ *  gave was "Likely human". */
 const DEMO = [
-  { text: "I ate cereal out of a mug.", p: 0.059 },
-  { text: "The next morning we found the lamp in the bread bin.", p: 0.08 },
-  { text: "Dan said nothing, which was the right call.", p: 0.18 },
-  { text: "I'd do the whole thing again, though maybe with a kettle.", p: 0.248 },
+  { text: "When on board HMS Beagle, as naturalist, I was much struck with certain facts in the distribution of the inhabitants of South America, and in the geological relations of the present to the past inhabitants of that continent.", p: 0.011 },
+  { text: "These facts seemed to me to throw some light on the origin of species, that mystery of mysteries, as it has been called by one of our greatest philosophers.", p: 0.015 },
+  { text: "On my return home, it occurred to me, in 1837, that something might perhaps be made out on this question by patiently accumulating and reflecting on all sorts of facts which could possibly have any bearing on it.", p: 0.007 },
 ];
-const DEMO_RESULT = { human: 0.7612, mixed: 0.174, ai: 0.0648 };
+const DEMO_RESULT = { human: 0.9142, mixed: 0.036, ai: 0.0499 };
 const FULL_TEXT = DEMO.map((s) => s.text).join(" ");
-// phase: 0 typing, 1 press Check, 2 reading, 3-6 one sentence coloured at a time, 7 verdict (held, then it starts over)
-const PHASE_MS = [0, 650, 700, 600, 600, 600, 600, 3600];
+// phase: 0 typing, 1 press Check, 2 reading, 3-5 one sentence coloured at a time, 6 verdict (held, then it starts over)
+const PHASE_MS = [0, 650, 700, 600, 600, 600, 3600];
 const LAST_PHASE = PHASE_MS.length - 1;
 
 /** A tiny self-playing walkthrough: text is typed in, Check is pressed, the sentences are coloured, the verdict lands. */
@@ -72,7 +71,7 @@ function HeroDemo() {
         </span>
       </div>
 
-      <div className="mt-2.5 h-[112px] overflow-hidden rounded-lg border border-zinc-200 bg-[#fffdf8] px-3 py-2.5">
+      <div className="mt-2.5 h-[250px] overflow-hidden rounded-lg border border-zinc-200 bg-[#fffdf8] px-3 py-2.5">
         <p className="font-reading weight-normal text-[12.5px] leading-[1.75] text-[#2a2118]">
           {typing ? (
             <>

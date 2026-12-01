@@ -18,6 +18,7 @@ import httpx
 
 from app.core.config import get_settings
 from app.core.exceptions import AppError
+from app.services import checker_pv23
 from app.services.runtime_settings import runtime_settings
 
 logger = logging.getLogger(__name__)
@@ -38,6 +39,14 @@ DISCLAIMER_PV10 = (
     "called about 1 AI text in 12 human or likely human; it is weakest on AI text that was edited or rewritten "
     "to sound human. \"Unsure\" and \"Mixed\" mean the model could not call it one way. Do not use this result to "
     "accuse or penalise anyone."
+)
+
+# Same wording for the pv23 model, with its own held-out figures (about 8,800 human and 7,400 AI texts).
+DISCLAIMER_PV23 = (
+    "An estimate, not proof. In our tests this checker called about 1 human text in 140 AI or likely AI, and "
+    "called about 1 AI text in 30 human or likely human; it is weakest on AI text that was edited or rewritten "
+    "to sound human, and on documents where only a small part is AI. \"Unsure\" and \"Mixed\" mean the model "
+    "could not call it one way. Do not use this result to accuse or penalise anyone."
 )
 
 # The sentence head separates "human-origin" from "AI-origin" sentences and is strongly two-sided. On held-out
@@ -338,8 +347,13 @@ class CheckerService:
                 for item in payload["sentences"]
             ]
             words = int(payload["words"])
-            new_rules = str(payload.get("model", "")).startswith(PV10_MODEL_PREFIX)
-            if new_rules:
+            model = str(payload.get("model", ""))
+            new_rules = model.startswith(PV10_MODEL_PREFIX)
+            shares = None
+            if model.startswith(checker_pv23.MODEL_PREFIX):
+                level, lean, shares = checker_pv23.judge(score, p, [item["ai_score"] for item in sentences])
+                verdict = _LEGACY_VERDICT[level]
+            elif new_rules:
                 level, lean = six_level(score, p, [item["ai_score"] for item in sentences])
                 verdict = _LEGACY_VERDICT[level]
             else:
@@ -352,7 +366,13 @@ class CheckerService:
             logger.error("checker_malformed_response")
             raise _unavailable() from None
 
-        cuts = (PV10_SENTENCE_HUMAN_MAX, PV10_SENTENCE_AI_MIN) if new_rules else (SENTENCE_HUMAN_MAX, SENTENCE_AI_MIN)
+        if shares is not None:
+            cuts = (checker_pv23.SENTENCE_HUMAN_MAX, checker_pv23.SENTENCE_AI_MIN)
+            disclaimer = DISCLAIMER_PV23
+        elif new_rules:
+            cuts, disclaimer = (PV10_SENTENCE_HUMAN_MAX, PV10_SENTENCE_AI_MIN), DISCLAIMER_PV10
+        else:
+            cuts, disclaimer = (SENTENCE_HUMAN_MAX, SENTENCE_AI_MIN), DISCLAIMER
         return {
             "verdict": verdict,
             "level": level,
@@ -361,5 +381,6 @@ class CheckerService:
             "mixed_probability": round(mixed, 4),
             "word_count": words,
             "sentences": [{**item, "label": _sentence_label(item["ai_score"], *cuts)} for item in sentences],
-            "disclaimer": DISCLAIMER_PV10 if new_rules else DISCLAIMER,
+            "shares": None if shares is None else {k: round(v, 4) for k, v in shares.items()},
+            "disclaimer": disclaimer,
         }

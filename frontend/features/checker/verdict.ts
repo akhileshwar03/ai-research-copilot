@@ -59,6 +59,7 @@ export const MIXED_VERDICT: VerdictInfo = {
 
 /** The model's three-way split of a result: human, mixed, and AI-only shares of its estimate. */
 export function splitOf(result: CheckResult) {
+  if (result.shares) return result.shares;
   const mixed = result.mixed_probability;
   return { human: 1 - result.ai_score, mixed, ai: Math.max(0, result.ai_score - mixed) };
 }
@@ -89,8 +90,9 @@ export function splitPercents(human: number, mixed: number, ai: number): [number
  *  same three-way split as the Human / Mixed / AI rows so the page never shows two different figures. It is null for
  *  "Unsure" and "Mixed", where the model is least reliable and a headline number would look more certain than it is.
  *  `position` places the needle on the Human-to-AI dial (0 to 1). */
-/** The AI confidence is shown capped at this: a clearly AI text reads "95%+", never "100%". In our tests the model's raw
- *  "99% AI" was right about 79% of the time, and its percentages could not be calibrated well enough to show more. */
+/** Confidence is shown capped at this: a clear text reads "95%+", never "100%". Without calibrated percentages only
+ *  the AI side is capped (the older model's raw "99% AI" was right about 79% of the time). With them every side is,
+ *  because our tests cannot support a higher claim than that. */
 export const AI_DISPLAY_CAP = 95;
 
 export function headlineOf(result: CheckResult): { percent: number | null; side: "Human" | "AI" | null; position: number; capped: boolean } {
@@ -99,8 +101,14 @@ export function headlineOf(result: CheckResult): { percent: number | null; side:
   const noNumber = level ? level === "unsure" || level === "mixed" : presentVerdict(result) === MIXED_VERDICT || result.verdict === "uncertain";
   if (noNumber) return { percent: null, side: null, position, capped: false };
   const { human, mixed, ai } = splitOf(result);
-  const [humanPct, , aiPct] = splitPercents(human, mixed, ai);
+  const [humanPct, mixedPct, aiPct] = splitPercents(human, mixed, ai);
   const humanSide = level ? level === "human" || level === "likely_human" : result.verdict === "likely_human";
+  if (result.shares) {
+    // Rarely the calibrated figures favour another answer than the verdict: then show no headline number.
+    const own = humanSide ? humanPct : aiPct;
+    if (own < Math.max(humanPct, mixedPct, aiPct)) return { percent: null, side: null, position, capped: false };
+    return { percent: Math.min(own, AI_DISPLAY_CAP), side: humanSide ? "Human" : "AI", position, capped: own >= AI_DISPLAY_CAP };
+  }
   return humanSide
     ? { percent: humanPct, side: "Human", position, capped: false }
     : { percent: Math.min(aiPct, AI_DISPLAY_CAP), side: "AI", position, capped: aiPct >= AI_DISPLAY_CAP };
@@ -143,6 +151,14 @@ function presentLevel(level: Level, result: CheckResult): VerdictInfo {
       return { ...MIXED_VERDICT, label: "Mixed" };
     default: {
       const base = VERDICTS.uncertain;
+      const shares = result.shares;
+      if (shares && shares.mixed > shares.human && shares.mixed > shares.ai) {
+        return {
+          ...base,
+          headline: "The checker leans towards a mix of human and AI writing, but not enough to say so.",
+          detail: "Check the highlighted sentences to see which parts read differently.",
+        };
+      }
       // Only the AI lean is stated: the server's "human" lean covers scores where the model's own split already puts
       // more weight on AI than on human, so saying "leans towards human" would sit beside numbers that say the opposite.
       const headline = result.lean === "ai" ? "The checker leans towards AI, but not enough to say so." : base.headline;

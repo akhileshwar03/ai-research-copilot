@@ -135,3 +135,26 @@ describe("six-level verdicts from the newer model", () => {
     expect(headlineOf(lvl("mixed", { verdict: "uncertain" })).percent).toBeNull();
   });
 });
+
+describe("calibrated shares", () => {
+  const shares = (human: number, mixed: number, ai: number, level: "human" | "ai") =>
+    result({ level, verdict: level === "ai" ? "likely_ai" : "likely_human", ai_score: 0.9999, mixed_probability: 0.9, shares: { human, mixed, ai } });
+
+  it("are used instead of the model's raw figures", () => {
+    expect(splitOf(shares(0.1, 0.1, 0.8, "ai"))).toEqual({ human: 0.1, mixed: 0.1, ai: 0.8 });
+    expect(headlineOf(shares(0.1, 0.1, 0.8, "ai"))).toMatchObject({ percent: 80, side: "AI", capped: false });
+  });
+
+  it("make an unsure result lean the way they do", () => {
+    const r = result({ level: "unsure", lean: "human", verdict: "uncertain", shares: { human: 0.08, mixed: 0.7, ai: 0.22 } });
+    expect(presentVerdict(r).headline).toContain("leans towards a mix");
+  });
+
+  it("are capped on either side", () => {
+    expect(headlineOf(shares(0.99, 0.005, 0.005, "human"))).toMatchObject({ percent: 95, side: "Human", capped: true });
+  });
+
+  it("show no headline number when they favour another answer than the verdict", () => {
+    expect(headlineOf(shares(0.2, 0.5, 0.3, "ai")).percent).toBeNull();
+  });
+});

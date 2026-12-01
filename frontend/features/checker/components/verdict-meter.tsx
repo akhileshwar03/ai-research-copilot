@@ -58,8 +58,8 @@ function Dial({ side, fillPct, color, label }: { side: "Human" | "AI"; fillPct: 
 
 /** The verdict as the headline: its name, one confidence number for the side it picked, and a dial.
  *
- *  The number is the model's own estimate for that side, the same figure as the Human / Mixed / AI split below,
- *  not a calibrated probability of being right, and the copy says so. It is left out for "Unsure" and "Mixed",
+ *  The number is the same figure as the Human / Mixed / AI split below (calibrated with the newest model, the
+ *  model's own estimate with older ones), never proof, and the copy says so. It is left out for "Unsure" and "Mixed",
  *  where the model's numbers are the least reliable and a headline figure would look more certain than it is. */
 export function VerdictMeter({
   label,

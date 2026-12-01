@@ -13,6 +13,12 @@ class SentenceScore(BaseModel):
     label: Literal["human", "unsure", "ai"]
 
 
+class Shares(BaseModel):
+    human: float
+    mixed: float
+    ai: float
+
+
 class CheckResult(BaseModel):
     # The three-way answer every client understands: kept so an app that has not learned `level` keeps working.
     verdict: Literal["likely_human", "uncertain", "likely_ai"]
@@ -25,5 +31,7 @@ class CheckResult(BaseModel):
     # Share of that probability the model assigns to mixed human + AI text.
     mixed_probability: float
     word_count: int
+    # Calibrated chance that the whole text is human, mixed or AI; null with models that have no calibration.
+    shares: Shares | None = None
     sentences: list[SentenceScore]
     disclaimer: str

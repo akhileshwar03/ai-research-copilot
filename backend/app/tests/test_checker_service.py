@@ -13,6 +13,7 @@ import httpx
 import pytest
 
 from app.core.exceptions import AppError
+from app.schemas.checker import CheckResult
 from app.services import checker_service as cs
 from app.services.checker_service import CheckerService, _CircuitBreaker, ping_checker
 
@@ -431,3 +432,53 @@ def test_the_sentence_agreement_hold_back_is_not_applied_to_pv10():
     # Under the older model, a likely-AI verdict with too few AI sentences is held back; for pv10 it measurably did nothing.
     r = _check(_service(_ok(_pv10(0.9990, sent=_sentences(0.1, 0.1, 0.1, 0.1)))))
     assert r["level"] == "ai"
+
+
+def _pv23(score, mixed, sentence_scores):
+    payload = _payload(score=score, mixed=mixed, sentences=[{"text": f"Sentence {i}.", "p_ai": q} for i, q in enumerate(sentence_scores)])
+    payload["model"] = "ck_pv23"
+    return _check(_service(_ok(payload)))
+
+
+@pytest.mark.parametrize(
+    ("score", "mixed", "sentences", "level", "top"),
+    [
+        (0.001, 0.0005, [0.001] * 10, "human", "human"),
+        (0.9999, 0.0005, [0.999] * 10, "ai", "ai"),
+        (0.99, 0.97, [0.001] * 5 + [0.999] * 5, "mixed", "mixed"),
+    ],
+)
+def test_pv23_verdict_and_calibrated_shares_agree(score, mixed, sentences, level, top):
+    result = _pv23(score, mixed, sentences)
+    assert result["level"] == level
+    assert sum(result["shares"].values()) == pytest.approx(1, abs=0.001)
+    assert max(result["shares"], key=result["shares"].get) == top
+
+
+def test_pv23_mixed_rule_fires_on_the_sentence_pattern_alone():
+    # The document head says nothing about a mix, but one half reads human and the other AI.
+    result = _pv23(0.9, 0.02, [0.001] * 12 + [0.999] * 7)
+    assert result["level"] == "mixed"
+
+
+def test_pv23_uses_its_own_sentence_colours_and_handles_short_texts():
+    result = _pv23(0.7, 0.1, [0.05, 0.98, 0.995, None])
+    assert [s["label"] for s in result["sentences"]] == ["human", "unsure", "ai", "unsure"]
+    assert result["disclaimer"] == cs.DISCLAIMER_PV23
+
+
+def test_older_models_send_no_calibrated_shares():
+    assert _check(_service(_ok(_payload())))["shares"] is None
+
+
+def test_calibrated_shares_survive_the_response_schema():
+    # The route filters its answer through CheckResult, which silently drops fields it does not declare.
+    result = _pv23(0.001, 0.0005, [0.001] * 10)
+    assert CheckResult.model_validate(result).shares.model_dump() == result["shares"]
+
+
+def test_pv23_unsure_with_a_likely_mix_is_called_mixed(monkeypatch):
+    monkeypatch.setattr(cs.checker_pv23, "_shares", lambda *a: {"human": 0.08, "mixed": 0.7, "ai": 0.22})
+    assert _pv23(0.7, 0.1, [0.5] * 5)["level"] == "mixed"
+    monkeypatch.setattr(cs.checker_pv23, "_shares", lambda *a: {"human": 0.3, "mixed": 0.45, "ai": 0.25})
+    assert _pv23(0.7, 0.1, [0.5] * 5)["level"] == "unsure"

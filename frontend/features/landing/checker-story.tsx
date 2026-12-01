@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { splitPercents } from "@/features/checker/verdict";
 
-/* Both pieces below show REAL runs of the checker (model ck_full_1794003388): the scores are what the model
+/* Both pieces below show REAL runs of the checker (model ck_pv23): the scores are what the model
  * returned for these exact texts, not mock numbers. Colours are fixed (not theme tokens) because the marketing
  * pages are always light. */
 
@@ -19,26 +19,28 @@ export const TONE: Record<Tone, { fill: string; text: string; mark: string; soft
 /** "Mixed" in the Human / Mixed / AI bar: its own colour, so it is not read as the orange "Unsure" of the sentences. */
 const MIXED_FILL = "#7c5cd6";
 
-export const toneOf = (p: number): Tone => (p <= 0.3 ? "human" : p >= 0.7 ? "ai" : "unsure");
+export const toneOf = (p: number): Tone => (p <= 0.09 ? "human" : p >= 0.99 ? "ai" : "unsure");
+/** A sentence is never shown as "100%". */
+const sentencePct = (p: number) => Math.min(99, Math.round(p * 100));
 const EASE = "cubic-bezier(0.23,1,0.32,1)";
 
-/** A passage that mixes a person's own sentences with one AI-sounding one. Real scores from the model. */
+/** A passage that mixes a person's sentences (Darwin, public domain) with AI-sounding ones. Real scores from the model. */
 const STORY_SENTENCES = [
-  { text: "ok so the thing nobody tells you about moving flats is the first night.", p: 0.044 },
-  { text: "We had no curtains, no kettle, and one lamp that Dan swore he'd packed.", p: 0.055 },
-  { text: "I ate cereal out of a mug.", p: 0.051 },
-  { text: "Around midnight the neighbour started playing what I'm pretty sure was a trombone, badly, and we just sat on the floor laughing because what else could you do.", p: 0.042 },
-  { text: "Baking is a skill that requires patience, precision, and attention to detail, and it offers numerous benefits for mental well-being.", p: 0.976 },
+  { text: "When on board HMS Beagle, as naturalist, I was much struck with certain facts in the distribution of the inhabitants of South America, and in the geological relations of the present to the past inhabitants of that continent.", p: 0.02 },
+  { text: "On my return home, it occurred to me, in 1837, that something might perhaps be made out on this question by patiently accumulating and reflecting on all sorts of facts which could possibly have any bearing on it.", p: 0.029 },
+  { text: "I hope that I may be excused for entering on these personal details, as I give them to show that I have not been hasty in coming to a decision.", p: 0.676 },
+  { text: "Furthermore, it is important to note that careful observation plays a crucial role in advancing our understanding of the natural world.", p: 1 },
+  { text: "By systematically gathering and analyzing evidence, researchers can uncover meaningful patterns and develop robust, well-supported conclusions.", p: 1 },
 ];
-const STORY_WORDS = 84;
-const STORY_RESULT = { human: 0.02, mixed: 0.9541, ai: 0.0259 };
+const STORY_WORDS = 144;
+const STORY_RESULT = { human: 0.0183, mixed: 0.9647, ai: 0.017 };
 
 const STEPS = [
   { label: "Paste", title: "Paste text or upload a PDF", body: "Check a passage directly, or upload a PDF and see the text we read from it first. It needs at least 60 words in 3 or more sentences, and works on English." },
   { label: "Split", title: "We clean it and split it into sentences", body: "Formatting and emoji are stripped, then the text is cut into sentences and grouped into passages the model can read in one go." },
   { label: "Score", title: "Our trained model scores every sentence", body: "A model we trained on human and AI writing reads each passage and gives every sentence a probability of being AI-written." },
-  { label: "Colour", title: "Sentences are coloured by that score", body: "Green at 30% or below, red at 70% or above, orange in between. You can see exactly where the verdict comes from." },
-  { label: "Verdict", title: "You get a verdict, and its limits", body: "Human, Mixed and AI add up to 100%. The verdict is held to a stricter bar than the raw split, so a close call comes back as “Unsure” instead of a guess." },
+  { label: "Colour", title: "Sentences are coloured by that score", body: "Green reads as human, red reads as AI, and orange means the model can’t tell. You can see which sentences stand out." },
+  { label: "Verdict", title: "You get a verdict, and its limits", body: "Human, Mixed and AI show how sure the model is about the whole text. A close call comes back as “Unsure” instead of a guess." },
 ];
 
 export function Mark({ tone, on, children }: { tone: Tone; on: boolean; children: React.ReactNode }) {
@@ -78,7 +80,7 @@ export function ThreeWayBar({ human, mixed, ai }: { human: number; mixed: number
           <div key={r.name} className="flex items-center gap-1.5">
             <span aria-hidden className="h-2 w-2 rounded-full" style={{ backgroundColor: r.fill }} />
             <dt>{r.name}</dt>
-            <dd className="font-data font-semibold text-zinc-900">{r.pct}%</dd>
+            <dd className="font-data font-semibold text-zinc-900">{r.pct >= 95 ? "95%+" : `${r.pct}%`}</dd>
           </div>
         ))}
       </dl>
@@ -140,7 +142,7 @@ function Stage({ step }: { step: number }) {
                       />
                     </span>
                     <span className="font-data mt-1 block text-[11px] text-zinc-500 motion-reduce:transition-none" style={{ opacity: scored ? 1 : 0, transition: `opacity 400ms ${EASE} ${i * 90 + 250}ms` }}>
-                      {Math.round(s.p * 100)}% AI
+                      {sentencePct(s.p)}% AI
                     </span>
                   </span>
                 </li>
@@ -156,7 +158,7 @@ function Stage({ step }: { step: number }) {
           <div className="border-t border-zinc-200 bg-zinc-50/80 px-4 py-4 sm:px-5">
             <div className="flex items-center gap-2.5">
               <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-semibold" style={{ backgroundColor: TONE.unsure.soft, color: TONE.unsure.text }}>
-                Likely mixed
+                Mixed
               </span>
               <span className="text-[12.5px] text-zinc-600">Some sentences read as human, some as AI-written.</span>
             </div>
@@ -219,15 +221,16 @@ export function CheckerStory() {
 
 /** The "real run of the tool" card: a faithful miniature of the result screen, with the model's actual numbers for the page's example text. */
 const EXAMPLE_SENTENCES = [
-  { text: "My grandmother never measured anything.", p: 0.463 },
-  { text: "She'd tip flour into a chipped blue bowl until it looked right, swear at the oven, and somehow the bread came out the same every Sunday.", p: 0.387 },
-  { text: "I asked her once for the recipe and she laughed.", p: 0.464 },
-  { text: "Her hands knew it, not her head.", p: 0.774 },
-  { text: "Baking is a skill that requires patience, precision, and attention to detail, and it offers numerous benefits for mental well-being.", p: 0.956 },
-  { text: "Furthermore, it is important to note that sharing homemade food can strengthen relationships and foster a sense of community.", p: 0.959 },
+  { text: "These facts seemed to me to throw some light on the origin of species, that mystery of mysteries, as it has been called by one of our greatest philosophers.", p: 0.007 },
+  { text: "On my return home, it occurred to me, in 1837, that something might perhaps be made out on this question by patiently accumulating and reflecting on all sorts of facts which could possibly have any bearing on it.", p: 0.006 },
+  { text: "After five years' work I allowed myself to speculate on the subject, and drew up some short notes.", p: 0.013 },
+  { text: "I hope that I may be excused for entering on these personal details, as I give them to show that I have not been hasty in coming to a decision.", p: 0.035 },
+  { text: "Furthermore, it is important to note that careful observation plays a crucial role in advancing our understanding of the natural world.", p: 1 },
+  { text: "By systematically gathering and analyzing evidence, researchers can uncover meaningful patterns and develop robust, well-supported conclusions.", p: 1 },
+  { text: "In conclusion, this thoughtful approach highlights the enduring value of patience, curiosity, and rigorous inquiry in modern science.", p: 1 },
 ];
-/** The model's split for this text, as the result screen computes it: human = 1 - score, AI = score - mixed. */
-const EXAMPLE_RESULT = { human: 0.0389, mixed: 0.1883, ai: 0.7728 };
+/** The calibrated confidence the result screen shows for this text. */
+const EXAMPLE_RESULT = { human: 0.0021, mixed: 0.9956, ai: 0.0023 };
 
 export function CheckerExampleCard({ label, note, accent }: { label: string; note: string; accent: string }) {
   return (
@@ -237,7 +240,7 @@ export function CheckerExampleCard({ label, note, accent }: { label: string; not
         <span className="text-[11px] font-semibold uppercase tracking-widest" style={{ color: accent }}>
           {label.replace(/^Example, /, "").replace(/ of the tool$/, "")}
         </span>
-        <span className="font-data shrink-0 whitespace-nowrap rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] text-zinc-500">88 words</span>
+        <span className="font-data shrink-0 whitespace-nowrap rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] text-zinc-500">171 words</span>
       </figcaption>
 
       <div className="space-y-2.5 px-5">
@@ -255,7 +258,7 @@ export function CheckerExampleCard({ label, note, accent }: { label: string; not
 
         <div className="flex items-center gap-3 rounded-xl border border-zinc-200 p-3.5" style={{ borderLeft: `3px solid ${TONE.unsure.fill}` }}>
           <span className="shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-semibold" style={{ backgroundColor: TONE.unsure.soft, color: TONE.unsure.text }}>
-            Unsure
+            Mixed
           </span>
           <div className="min-w-0 flex-1">
             <ThreeWayBar {...EXAMPLE_RESULT} />

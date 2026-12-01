@@ -12,7 +12,7 @@ const EXPLAIN: Record<string, string> = {
 
 /** The model's own three-way split for the whole text. Each row opens to say what the number means. The verdict is
  *  set more cautiously than these shares. */
-export function ScoreSplit({ human, mixed, ai }: { human: number; mixed: number; ai: number; words?: number }) {
+export function ScoreSplit({ human, mixed, ai, capAll = false }: { human: number; mixed: number; ai: number; capAll?: boolean }) {
   const [shown, setShown] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   useEffect(() => {
@@ -21,8 +21,8 @@ export function ScoreSplit({ human, mixed, ai }: { human: number; mixed: number;
   }, []);
 
   const [humanPct, mixedPct, aiPct] = splitPercents(human, mixed, ai);
-  /** The AI row is held at the same cap as the headline, so it can never read 100%. */
-  const label = (name: string, n: number) => (name === "AI" && n >= AI_DISPLAY_CAP ? `${AI_DISPLAY_CAP}%+` : `${n}%`);
+  /** Rows are held at the same cap as the headline (only the AI row without calibrated figures). */
+  const label = (name: string, n: number) => ((capAll || name === "AI") && n >= AI_DISPLAY_CAP ? `${AI_DISPLAY_CAP}%+` : `${n}%`);
   const parts: { name: string; fill: string; value: number; shown: number }[] = [
     { name: "Human", fill: TONE_COLOR.human.fill, value: human, shown: humanPct },
     { name: "Mixed", fill: "var(--verdict-mixed-fill)", value: mixed, shown: mixedPct },

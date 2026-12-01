@@ -213,7 +213,7 @@ export const TOOL_PAGES: Record<ToolSlug, ToolPageContent> = {
       title: "An honest answer, including \"unsure\".",
       body: "Find out whether text was written by a person, an AI, or both, with the exact sentences that stand out. Every result states its limits instead of false certainty.",
       bullets: [
-        "Three clear answers: likely human, unsure or likely AI",
+        "Plain answers: human, AI, mixed or unsure, with how sure the model is",
         "Sentence-by-sentence highlighting of what stands out",
         "Reads PDFs as well as pasted text",
         "Plain-language limits on what it catches and what it misses",
@@ -221,10 +221,10 @@ export const TOOL_PAGES: Record<ToolSlug, ToolPageContent> = {
     },
     cta: { title: "Know what you are reading.", body: "Paste a passage or upload a PDF and see the verdict and the sentences behind it." },
     intro:
-      "Paste text or upload a PDF and get one of three answers: likely human, unsure or likely AI, with the sentences that stand out highlighted. The result says what it means and how far to trust it, instead of just a number.",
+      "Paste text or upload a PDF and get a plain answer: human, AI, mixed or unsure, with how sure the model is and the sentences that stand out highlighted. The result says what it means and how far to trust it.",
     steps: [
       { title: "Paste text or upload a PDF", body: "Check a passage directly, or a whole document. Text needs at least 60 words in 3 or more sentences." },
-      { title: "Read the verdict", body: "You get likely human, unsure or likely AI, in plain words." },
+      { title: "Read the verdict", body: "You get human, AI, mixed or unsure, in plain words." },
       { title: "See what stands out", body: "Sentences that look AI-written are highlighted, so you can see where the verdict comes from." },
     ],
     example: {
@@ -232,14 +232,14 @@ export const TOOL_PAGES: Record<ToolSlug, ToolPageContent> = {
       items: [
         {
           heading: "Text checked",
-          body: "My grandmother never measured anything. She'd tip flour into a chipped blue bowl until it looked right, swear at the oven, and somehow the bread came out the same every Sunday. I asked her once for the recipe and she laughed. Her hands knew it, not her head. Baking is a skill that requires patience, precision, and attention to detail, and it offers numerous benefits for mental well-being. Furthermore, it is important to note that sharing homemade food can strengthen relationships and foster a sense of community.",
+          body: "These facts seemed to me to throw some light on the origin of species, that mystery of mysteries, as it has been called by one of our greatest philosophers. On my return home, it occurred to me, in 1837, that something might perhaps be made out on this question by patiently accumulating and reflecting on all sorts of facts which could possibly have any bearing on it. After five years' work I allowed myself to speculate on the subject, and drew up some short notes. I hope that I may be excused for entering on these personal details, as I give them to show that I have not been hasty in coming to a decision. Furthermore, it is important to note that careful observation plays a crucial role in advancing our understanding of the natural world. By systematically gathering and analyzing evidence, researchers can uncover meaningful patterns and develop robust, well-supported conclusions. In conclusion, this thoughtful approach highlights the enduring value of patience, curiosity, and rigorous inquiry in modern science.",
         },
         {
           heading: "Result",
-          body: "Unsure. The first three sentences read as uncertain and the last three as AI-like.",
+          body: "Mixed. The first four sentences read as human and the last three as AI-like.",
         },
       ],
-      note: "A personal story followed by stock phrases. The checker says \"unsure\" when the signals are mixed, instead of guessing.",
+      note: "Lines from Darwin followed by stock AI phrases. The checker says \"mixed\" and marks which sentences read which way.",
     },
     goodToKnow: [
       "AI detection is probabilistic. Never use a result alone to accuse someone of using AI.",
@@ -249,19 +249,19 @@ export const TOOL_PAGES: Record<ToolSlug, ToolPageContent> = {
     faq: [
       {
         q: "How accurate is it?",
-        a: "No detector is perfect. In our own tests on several thousand texts it caught about 85\u201399% of text written by AI models and wrongly flagged about 0\u20134% of human writing. It is weaker on AI text that has been edited or rewritten to sound human. The figures are in the \"What this checker can and can't do\" panel on this page.",
+        a: "No detector is perfect. In our own tests on several thousand texts it caught about 65\u201399% of text written by AI models and wrongly flagged about 0\u20134% of human writing as AI. It is weaker on AI text that has been edited or rewritten to sound human. The figures are in the \"What this checker can and can't do\" panel on this page.",
       },
       {
         q: "Why does it sometimes say \"Unsure\"?",
-        a: "Because guessing would be worse. A text only gets \"Likely human\" or \"Likely AI\" when the model is clearly on one side. When the signals are mixed, you get \"Unsure\" and the sentences that pulled it each way, so you can judge for yourself. A wrong accusation costs more than a shrug.",
+        a: "Because guessing would be worse. A text is only called human or AI when the model is clearly on one side. When it reads as both, you get \"Mixed\"; when the model can't tell, you get \"Unsure\" and the sentences that pulled it each way, so you can judge for yourself. A wrong accusation costs more than a shrug.",
       },
       {
         q: "My own writing was flagged as AI. What now?",
-        a: "It can happen: about 0\u20134% of human writing in our tests. A high score is a reason to look closer, not proof. Check which sentences were highlighted, and keep your drafts, notes and version history, which show how a piece was really written.",
+        a: "It can happen: about 0\u20134% of human writing was called AI in our tests. A high score is a reason to look closer, not proof. Check which sentences were highlighted, and keep your drafts, notes and version history, which show how a piece was really written.",
       },
       {
         q: "Can it tell if AI text was edited or run through a humanizer?",
-        a: "Sometimes. In our tests it caught about 65\u201390% of AI text rewritten by other humanizer tools, but only about 25\u201360% of AI text that a person had edited by hand. That is its hardest case, and the page says so instead of hiding it.",
+        a: "Sometimes. In our tests it caught about 45\u201390% of AI text rewritten by other humanizer tools, but only about 20\u201360% of AI text that had been polished or edited. That is its hardest case, and the page says so instead of hiding it.",
       },
       {
         q: "Which AI tools does it detect?",
