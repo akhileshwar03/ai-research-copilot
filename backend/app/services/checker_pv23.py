@@ -17,9 +17,13 @@ MIXED_P = 0.5
 UNSURE_AI_FROM = 0.95
 # An "unsure" whose calibrated chance of a mix is at least this is called "mixed".
 UNSURE_TO_MIXED = 0.5
-# Sentence colours.
-SENTENCE_HUMAN_MAX = 0.09
+# Sentence colours, as shown to the user. Green up to 0.2: plainly human prose often scores 0.1-0.2 per sentence, and
+# on practice sentences this colours only about half a point more AI sentences green than 0.09 did.
+SENTENCE_HUMAN_MAX = 0.2
 SENTENCE_AI_MIN = 0.99
+# The calibration was fitted counting "human" sentences at this cut. It is separate from the colours on purpose:
+# changing it would change the percentages.
+CALIBRATION_HUMAN_MAX = 0.09
 
 _WEIGHTS = json.loads(Path(__file__).with_name("checker_pv23_weights.json").read_text())
 _RULE = _WEIGHTS["mixed_rule"]
@@ -84,7 +88,7 @@ def _shares(score: float, p: dict, sp: list[float], rule: float | None, kind: st
     40/20/40) these were within about 2 points of how often each was true."""
     count = max(len(sp), 1)
     ai_share = sum(v >= SENTENCE_AI_MIN for v in sp) / count
-    human_share = sum(v <= SENTENCE_HUMAN_MAX for v in sp) / count
+    human_share = sum(v <= CALIBRATION_HUMAN_MAX for v in sp) / count
     features = [
         1.0, _logit(p["human"]) / 5, _logit(p["mixed"]) / 5, _logit(p["ai"]) / 5, _logit(score) / 5,
         0.0 if rule is None else max(-15.0, min(15.0, rule)) / 5, float(rule is None), ai_share, human_share,

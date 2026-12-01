@@ -462,8 +462,8 @@ def test_pv23_mixed_rule_fires_on_the_sentence_pattern_alone():
 
 
 def test_pv23_uses_its_own_sentence_colours_and_handles_short_texts():
-    result = _pv23(0.7, 0.1, [0.05, 0.98, 0.995, None])
-    assert [s["label"] for s in result["sentences"]] == ["human", "unsure", "ai", "unsure"]
+    result = _pv23(0.7, 0.1, [0.17, 0.25, 0.98, 0.995, None])
+    assert [s["label"] for s in result["sentences"]] == ["human", "unsure", "unsure", "ai", "unsure"]
     assert result["disclaimer"] == cs.DISCLAIMER_PV23
 
 

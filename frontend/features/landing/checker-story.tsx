@@ -19,7 +19,7 @@ export const TONE: Record<Tone, { fill: string; text: string; mark: string; soft
 /** "Mixed" in the Human / Mixed / AI bar: its own colour, so it is not read as the orange "Unsure" of the sentences. */
 const MIXED_FILL = "#7c5cd6";
 
-export const toneOf = (p: number): Tone => (p <= 0.09 ? "human" : p >= 0.99 ? "ai" : "unsure");
+export const toneOf = (p: number): Tone => (p <= 0.2 ? "human" : p >= 0.99 ? "ai" : "unsure");
 /** A sentence is never shown as "100%". */
 const sentencePct = (p: number) => Math.min(99, Math.round(p * 100));
 const EASE = "cubic-bezier(0.23,1,0.32,1)";
