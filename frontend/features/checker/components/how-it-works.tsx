@@ -131,18 +131,24 @@ function Results() {
   return (
     <Figure
       label="Results from our own tests, by kind of text"
-      caption="Our own tests on several thousand held-out texts. Your texts will differ, so treat these as ranges, not promises."
+      caption="Our own tests on tens of thousands of held-out texts. Your texts will differ, so treat these as ranges, not promises."
     >
       <ul className="space-y-3.5">
-        {EXPECTATIONS.map((e) => {
+        {EXPECTATIONS.filter((e) => !e.hard).map((e) => {
           const tone: Tone = e.kind === "flagged" ? "human" : "ai";
           return (
             <li key={e.what}>
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-[12.5px]">
                 <span className="font-medium">{e.what}</span>
                 <span className="font-data opacity-80">
-                  {e.kind === "flagged" ? "wrongly flagged " : "caught "}
-                  {e.lo}–{e.hi}%
+                  {e.inline ? (
+                    e.inline
+                  ) : (
+                    <>
+                      {e.kind === "flagged" ? "wrongly flagged " : "caught "}
+                      {e.lo}–{e.hi}%
+                    </>
+                  )}
                 </span>
               </div>
               <div aria-hidden className="relative mt-1.5 h-2 rounded-full bg-[var(--surface-3)]">
@@ -230,7 +236,7 @@ export function HowItWorks({ className }: { className?: string }) {
 
             <Section n={5} title="What it catches, and what it misses">
               <p>
-                AI text that a person has edited, or that a humanizer tool has rewritten to sound human, is much harder to catch. The checker also only works on English.
+                Text that has been edited or polished with an AI tool is much harder to catch. Text rewritten by a humanizer tool is caught more often, but not always. The checker also only works on English.
               </p>
               <Results />
             </Section>

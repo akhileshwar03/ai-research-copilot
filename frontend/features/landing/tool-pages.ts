@@ -244,12 +244,12 @@ export const TOOL_PAGES: Record<ToolSlug, ToolPageContent> = {
     goodToKnow: [
       "AI detection is probabilistic. Never use a result alone to accuse someone of using AI.",
       "It needs at least 60 words in 3 or more sentences and works on English text only.",
-      "It is weaker on AI text that a person has edited or that was rewritten to sound human, and it can occasionally flag human writing.",
+      "It is weaker on text that has been edited or polished with AI tools, and it can occasionally flag human writing.",
     ],
     faq: [
       {
         q: "How accurate is it?",
-        a: "No detector is perfect. In our own tests on several thousand texts it caught about 40\u201399% of text written by AI models (94\u2013100% for ChatGPT, Gemini and Claude) and wrongly flagged about 0\u20134% of human writing as AI. It is weaker on AI text that has been edited or rewritten to sound human. The figures are in the \"What this checker can and can't do\" panel on this page.",
+        a: "No detector is perfect. In our own tests on tens of thousands of held-out texts it caught about 89\u201399% of text written by ChatGPT, Claude and Gemini and wrongly flagged under 1% of human writing as AI overall (up to 4% for some kinds of text). It is weaker on text that has been edited or polished with AI tools. The figures are in the \"What this checker can and can't do\" panel on this page.",
       },
       {
         q: "Why does it sometimes say \"Unsure\"?",
@@ -257,11 +257,11 @@ export const TOOL_PAGES: Record<ToolSlug, ToolPageContent> = {
       },
       {
         q: "My own writing was flagged as AI. What now?",
-        a: "It can happen: about 0\u20134% of human writing was called AI in our tests. A high score is a reason to look closer, not proof. Check which sentences were highlighted, and keep your drafts, notes and version history, which show how a piece was really written.",
+        a: "It can happen: under 1% of human writing was called AI in our tests overall, and up to 4% for some kinds of text. A high score is a reason to look closer, not proof. Check which sentences were highlighted, and keep your drafts, notes and version history, which show how a piece was really written.",
       },
       {
         q: "Can it tell if AI text was edited or run through a humanizer?",
-        a: "Sometimes. In our tests it caught about 60\u201399% of AI text rewritten by other humanizer tools, but only about 20\u201375% of AI text that had been polished or edited. That is its hardest case, and the page says so instead of hiding it.",
+        a: "Sometimes. In our tests it caught about 60\u201399% of AI text rewritten by other humanizer tools, but only about 20\u201375% of text that had been edited or polished with an AI tool. That is its hardest case, and a light polish of a person\u2019s own writing can fairly read as human. The page says so instead of hiding it.",
       },
       {
         q: "Which AI tools does it detect?",

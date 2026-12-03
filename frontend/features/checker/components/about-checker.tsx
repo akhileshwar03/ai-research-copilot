@@ -1,16 +1,29 @@
 /** What the checker can and can't do, in plain words. The figures come from our own evaluation on several
  *  thousand held-out texts. Update them whenever the model changes. */
-export const EXPECTATIONS = [
-  { what: "Text written by AI models such as ChatGPT, Claude and Gemini", result: "Caught about 40–99% of the time (94–100% for ChatGPT, Gemini and Claude text in our tests)", lo: 40, hi: 99, kind: "caught" as const, hard: false },
-  { what: "AI text rewritten by other humanizer tools", result: "Caught about 60–99% of the time", lo: 60, hi: 99, kind: "caught" as const, hard: false },
-  { what: "Real human writing", result: "Wrongly called AI about 0–4% of the time", lo: 0, hi: 4, kind: "flagged" as const, hard: false },
-  { what: "AI text edited by a person, or rewritten to sound human", result: "Often missed: caught about 20–75% of the time", lo: 20, hi: 75, kind: "caught" as const, hard: true },
+type Expectation = {
+  what: string;
+  result: string;
+  lo: number;
+  hi: number;
+  kind: "caught" | "flagged";
+  hard: boolean;
+  /** Headline figure and small print, when the plain range is not the clearest way to say it. */
+  big?: string;
+  small?: string;
+  inline?: string;
+};
+
+export const EXPECTATIONS: Expectation[] = [
+  { what: "Text written by ChatGPT, Claude and Gemini", result: "Caught about 89–99% of the time", lo: 89, hi: 99, kind: "caught", hard: false },
+  { what: "AI text rewritten by other humanizer tools", result: "Caught about 60–99% of the time", lo: 60, hi: 99, kind: "caught", hard: false },
+  { what: "Real human writing", result: "Wrongly called AI under 1% of the time overall, up to 4% for some kinds of text", lo: 0, hi: 4, kind: "flagged", hard: false, big: "Under 1%", small: "wrongly flagged overall \u00B7 up to 4% for some kinds of text", inline: "wrongly flagged under 1% overall, up to 4%" },
+  { what: "Text edited or polished with AI tools", result: "Often missed: caught about 20–75% of the time", lo: 20, hi: 75, kind: "caught", hard: true },
 ];
 
 const NOTES = [
   { title: "Your text stays private", body: "It is sent over an encrypted connection to our own checker, scored, and not saved." },
   { title: "Built for English", body: "The checker is built and tested for English text only. Other languages are not supported." },
-  { title: "Edited AI text is harder", body: "AI text that a person has edited, or that a humanizer tool has rewritten to sound human, is caught less reliably: about 20\u201375% in our tests, and in about 1 test in 5 it was called human. Stories, recipes and AI-polished writing are also harder." },
+  { title: "Edited and polished text is harder", body: "Text that has been edited or polished with an AI tool is caught less reliably: about 20\u201375% in our tests, and in about 1 test in 5 it was called human. A light polish of a person\u2019s own writing can fairly read as human, so a \u201Chuman\u201D result there isn\u2019t always wrong. Text rewritten by a humanizer tool is caught more often (about 60\u201399%). Stories and recipes are also harder." },
   { title: "Part-AI documents", body: "A document that is partly AI was called Mixed about 80% of the time overall in our tests, from about 10% to 100% depending on the kind of text. When only a small part is AI, it is often missed. Human writing is sometimes called Mixed, about 1 time in 110, more often for casual or glued-together text (up to about 1 in 11)." },
   { title: "A guide, not a verdict", body: "A detector can be wrong in both directions. Never use a result on its own to accuse or penalise anyone." },
 ];
@@ -24,7 +37,7 @@ export function AboutChecker() {
             What this checker can and can&rsquo;t do
           </h2>
           <p className="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-zinc-400">
-            No AI detector is certain, ours included. These figures come from our own tests on several thousand texts, so you can judge a result for yourself.
+            No AI detector is certain, ours included. The checker was built and tested on more than 100,000 texts. These figures come from tens of thousands of held-out ones, so you can judge a result for yourself.
           </p>
 
           <ul className="mt-6 divide-y divide-[var(--border-subtle)]">
@@ -36,10 +49,16 @@ export function AboutChecker() {
                     <p className="text-[14px] leading-snug text-[var(--text-primary)]">{row.what}</p>
                     <p className="shrink-0 text-right">
                       <span className="font-headline text-[20px] font-bold leading-none text-[var(--text-primary)]">
-                        {flagged ? `${row.hi}% or less` : `Up to ${row.hi}%`}
+                        {row.big ?? (flagged ? `${row.hi}% or less` : `Up to ${row.hi}%`)}
                       </span>
                       <span className="mt-1 block text-[11.5px] text-zinc-400">
-                        {flagged ? "wrongly flagged" : "caught"} &middot; {row.lo}&ndash;{row.hi}% in our tests
+                        {row.small ? (
+                          row.small
+                        ) : (
+                          <>
+                            {flagged ? "wrongly flagged" : "caught"} &middot; {row.lo}&ndash;{row.hi}% in our tests
+                          </>
+                        )}
                       </span>
                     </p>
                   </div>
