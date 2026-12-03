@@ -80,7 +80,7 @@ export function AnnotatedDocument({
       <div
         tabIndex={0}
         aria-label="Your text with each sentence coloured"
-        className="h-[360px] min-h-[200px] resize-y overflow-y-auto rounded-lg border px-4 py-4 md:h-[min(620px,70vh)] md:px-6"
+        className="h-[min(380px,48vh)] min-h-[200px] resize-y overflow-y-auto rounded-lg border px-4 py-4 md:h-[min(620px,70vh)] md:px-6"
         style={{ borderColor: "color-mix(in srgb, var(--paper-text) 14%, transparent)" }}
       >
         <div className="font-reading weight-normal mx-auto max-w-[70ch] space-y-4 text-[14px] leading-[1.75]" style={{ color: "var(--paper-text)" }}>
@@ -104,9 +104,6 @@ export function AnnotatedDocument({
           ))}
         </div>
       </div>
-      <p className="mt-3 text-[12px] leading-relaxed" style={{ color: MUTED }}>
-        {result.disclaimer} A sentence&rsquo;s colour can also depend on the text around it, so treat the colours as a guide.
-      </p>
     </section>
   );
 }

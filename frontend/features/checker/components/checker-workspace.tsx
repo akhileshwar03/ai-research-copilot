@@ -13,11 +13,10 @@ import { extractApi } from "@/services/api/extract-api";
 import { clearCheckerDraft, readCheckerDraft, saveCheckerDraft } from "@/features/checker/draft";
 import { countSentences, countWords, formatFileSize, trimToLimit } from "@/features/checker/verdict";
 import { SAMPLES } from "@/features/checker/samples";
-import { AnnotatedDocument } from "@/features/checker/components/annotated-document";
 import { ErrorPanel } from "@/features/checker/components/error-panel";
 import { HowToRead } from "@/features/checker/components/how-to-read";
 import { ProgressNote } from "@/features/checker/components/progress-note";
-import { ReportBand } from "@/features/checker/components/report-band";
+import { ReportView } from "@/features/checker/components/report-view";
 import { ResultSkeleton } from "@/features/checker/components/result-skeleton";
 import { ImportControls } from "@/features/shared/components/import-controls";
 
@@ -177,13 +176,8 @@ export function CheckerWorkspace({ signedIn }: { signedIn: boolean }) {
   return (
     <>
           {showReport && result ? (
-            <div ref={reportRef} className="scroll-mt-4 space-y-4" aria-live="polite">
-              <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-                <div className="order-last min-w-0 lg:order-first">
-                  <AnnotatedDocument result={result} source={check.variables} onEdit={() => setIsEditing(true)} onNewCheck={reset} />
-                </div>
-                <ReportBand result={result} onHumanize={handoff} />
-              </div>
+            <div ref={reportRef} className="scroll-mt-4" aria-live="polite">
+              <ReportView result={result} source={check.variables} onEdit={() => setIsEditing(true)} onNewCheck={reset} onHumanize={handoff} />
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">

@@ -31,7 +31,7 @@ export function ReportBand({
   const showsMix = !result.level && result.verdict === "uncertain" && mixed >= 0.5;
 
   return (
-    <aside aria-label="Result" className="glass-card space-y-4 rounded-xl p-5 lg:sticky lg:top-4 lg:self-start" style={{ borderTop: `4px solid ${color.fill}` }}>
+    <aside id="result-details" aria-label="Result" className="scroll-mt-4 glass-card space-y-4 rounded-xl p-5 lg:sticky lg:top-4 lg:self-start" style={{ borderTop: `4px solid ${color.fill}` }}>
       <div className="space-y-2">
         <VerdictMeter
           label={info.label}

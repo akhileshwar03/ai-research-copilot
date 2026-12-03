@@ -45,9 +45,9 @@ export function AboutChecker() {
               const flagged = row.kind === "flagged";
               return (
                 <li key={row.what} className="py-4 first:pt-0">
-                  <div className="flex items-baseline justify-between gap-6">
-                    <p className="text-[14px] leading-snug text-[var(--text-primary)]">{row.what}</p>
-                    <p className="shrink-0 text-right">
+                  <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                    <p className="min-w-0 text-[14px] leading-snug text-[var(--text-primary)]">{row.what}</p>
+                    <p className="min-w-0 sm:max-w-[48%] sm:shrink-0 sm:text-right">
                       <span className="font-headline text-[20px] font-bold leading-none text-[var(--text-primary)]">
                         {row.big ?? (flagged ? `${row.hi}% or less` : `Up to ${row.hi}%`)}
                       </span>
