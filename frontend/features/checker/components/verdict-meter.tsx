@@ -5,9 +5,6 @@ import { useEffect, useState } from "react";
 import { InfoTip } from "@/features/checker/components/info-tip";
 import { TONE_COLOR, type Tone } from "@/features/checker/verdict";
 
-const R = 52;
-const HALF = Math.PI * R;
-
 /** A half-dial with Human on the left and AI on the right. The fill grows from the end opposite the verdict and the needle
  *  rides its leading edge, so a human result sweeps right to left in green and lands at the Human end, and an AI result
  *  sweeps left to right in red and lands at the AI end. A result that is only 60% sure stops part of the way. It is only
@@ -24,32 +21,38 @@ function Dial({ side, fillPct, color, label }: { side: "Human" | "AI"; fillPct: 
   // Where the leading edge is along the arc, 0 = Human end (left), 1 = AI end (right).
   const edge = fromRight ? 1 - shown : shown;
   const angle = -90 + edge * 180;
+  // A wide, shallow dial: an ellipse arc (62 across, 62 high). The needle is turned as on a circle and then squashed by
+  // the same ratio, so it always points at the right place on the arc.
+  const ARC = "M13 70 A62 62 0 0 1 137 70";
   return (
-    <svg viewBox="0 0 130 78" role="img" aria-label={label} className="h-[72px] w-[120px] shrink-0">
-      <path d="M13 65 A52 52 0 0 1 117 65" fill="none" stroke="var(--border-subtle)" strokeWidth="8" strokeLinecap="round" />
-      <g transform={fromRight ? "translate(130 0) scale(-1 1)" : undefined}>
+    <svg viewBox="0 0 150 82" role="img" aria-label={label} className="h-[72px] w-[132px] shrink-0">
+      <path d={ARC} fill="none" stroke="var(--border-subtle)" strokeWidth="8" strokeLinecap="round" />
+      <g transform={fromRight ? "translate(150 0) scale(-1 1)" : undefined}>
         <path
-          d="M13 65 A52 52 0 0 1 117 65"
+          d={ARC}
+          pathLength={100}
           fill="none"
           stroke={color}
           strokeWidth="8"
           strokeLinecap="round"
-          strokeDasharray={HALF}
-          strokeDashoffset={HALF * (1 - shown)}
+          strokeDasharray={100}
+          strokeDashoffset={100 * (1 - shown)}
           className="motion-safe:transition-[stroke-dashoffset] motion-safe:duration-700 motion-safe:ease-out"
         />
       </g>
-      <g
-        style={{ transform: `rotate(${angle}deg)`, transformOrigin: "65px 65px" }}
-        className="motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out"
-      >
-        <line x1="65" y1="65" x2="65" y2="22" stroke="var(--text-primary)" strokeWidth="2.5" strokeLinecap="round" />
+      <g transform="translate(75 70) scale(1 1) translate(-75 -70)">
+        <g
+          style={{ transform: `rotate(${angle}deg)`, transformOrigin: "75px 70px" }}
+          className="motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out"
+        >
+          <line x1="75" y1="70" x2="75" y2="20" stroke="var(--text-primary)" strokeWidth="2.5" strokeLinecap="round" />
+        </g>
       </g>
-      <circle cx="65" cy="65" r="4.5" fill="var(--text-primary)" />
-      <text x="13" y="77" textAnchor="middle" fontSize="8" fill="var(--text-muted, #a1a1aa)">
+      <circle cx="75" cy="70" r="4.5" fill="var(--text-primary)" />
+      <text x="13" y="81" textAnchor="middle" fontSize="8" fill="var(--text-muted, #a1a1aa)">
         Human
       </text>
-      <text x="117" y="77" textAnchor="middle" fontSize="8" fill="var(--text-muted, #a1a1aa)">
+      <text x="137" y="81" textAnchor="middle" fontSize="8" fill="var(--text-muted, #a1a1aa)">
         AI
       </text>
     </svg>
@@ -86,18 +89,18 @@ export function VerdictMeter({
   const showNumber = percent !== null && side !== null;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2.5">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="flex items-center gap-2 font-headline text-[24px] font-bold leading-tight" style={{ color: color.text }}>
+          <h2 className="flex items-center gap-2 font-headline text-[21px] font-bold leading-tight" style={{ color: color.text }}>
             <span>{label}</span>
             <InfoTip id="verdict-tip" label="What this result means">
               {tip}
             </InfoTip>
           </h2>
           {showNumber && (
-            <p className="mt-1 flex items-baseline gap-1.5">
-              <span className="font-data text-[34px] font-semibold leading-none text-[var(--text-primary)]">{percent}%{capped ? "+" : ""}</span>
+            <p className="mt-0.5 flex items-baseline gap-1.5">
+              <span className="font-data text-[26px] font-semibold leading-none text-[var(--text-primary)]">{percent}%{capped ? "+" : ""}</span>
               <span className="text-[12px] text-zinc-400">{side === "AI" ? "AI" : "human"} confidence</span>
             </p>
           )}

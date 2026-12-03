@@ -207,7 +207,7 @@ export function HowItWorks({ className }: { className?: string }) {
 
             <Section n={2} title="The percentages are a confidence, not a percentage of AI">
               <p>
-                For the whole text you see how sure the checker is of three answers: Human, Mixed (human and AI together) and AI. “AI 80%” is about the text as a whole, not 80% of your sentences. We adjusted these figures on
+                For the whole text you see how sure the checker is of three answers, shown as three pills: AI, Mixed (human and AI together) and Human. Tap a pill to see what it means. “AI 80%” is about the text as a whole, not 80% of your sentences. We adjusted these figures on
                 separate practice texts so they match how often each answer turned out right. In tests they were close on average, but a figure between 70% and 90% was right somewhat less often than it says. No figure is shown
                 above 95%+. Below them you see the share of sentences that read as human, unsure or AI.
               </p>

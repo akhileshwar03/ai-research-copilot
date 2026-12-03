@@ -2,8 +2,8 @@ import { HowItWorks } from "@/features/checker/components/how-it-works";
 import { MIXED_VERDICT, TONE_COLOR, headlineOf, presentVerdict, splitOf } from "@/features/checker/verdict";
 import { VerdictMeter } from "@/features/checker/components/verdict-meter";
 import { SentenceSummary } from "@/features/checker/components/sentence-summary";
+import { ChancePills } from "@/features/checker/components/chance-pills";
 import { ScoreSplit } from "@/features/checker/components/score-split";
-import { SentenceMap } from "@/features/checker/components/sentence-map";
 import type { CheckResult } from "@/services/api/checker-api";
 
 const BUTTON =
@@ -31,18 +31,21 @@ export function ReportBand({
   const showsMix = !result.level && result.verdict === "uncertain" && mixed >= 0.5;
 
   return (
-    <aside aria-label="Result" className="glass-card space-y-5 rounded-xl p-5 lg:sticky lg:top-4 lg:self-start" style={{ borderTop: `4px solid ${color.fill}` }}>
-      <VerdictMeter
-        label={info.label}
-        tone={info.tone}
-        headline={info.headline}
-        detail={`${info.detail}${showsMix ? " The model leans toward a mix of human and AI writing, but isn\u2019t sure which parts." : ""}`}
-        tip={tip}
-        {...headlineOf(result)}
-      />
+    <aside aria-label="Result" className="glass-card space-y-4 rounded-xl p-5 lg:sticky lg:top-4 lg:self-start" style={{ borderTop: `4px solid ${color.fill}` }}>
+      <div className="space-y-2">
+        <VerdictMeter
+          label={info.label}
+          tone={info.tone}
+          headline={info.headline}
+          detail={`${info.detail}${showsMix ? " The model leans toward a mix of human and AI writing, but isn\u2019t sure which parts." : ""}`}
+          tip={tip}
+          {...headlineOf(result)}
+        />
+        <HowItWorks />
+      </div>
 
       {result.shares ? (
-        <ScoreSplit {...result.shares} capAll />
+        <ChancePills {...result.shares} />
       ) : (
         <details className="group rounded-lg border border-[var(--border-subtle)] px-3 py-2">
           <summary className="cursor-pointer list-none text-[13px] font-medium text-zinc-300 marker:hidden [&::-webkit-details-marker]:hidden">
@@ -58,10 +61,8 @@ export function ReportBand({
           </div>
         </details>
       )}
-      {result.sentences.length > 0 && <SentenceSummary sentences={result.sentences} showShare={!!result.shares} />}
-      {result.sentences.length > 0 && <SentenceMap sentences={result.sentences} />}
 
-      <HowItWorks />
+      {result.sentences.length > 0 && <SentenceSummary sentences={result.sentences} showShare={!!result.shares} />}
 
       {result.verdict === "likely_ai" && onHumanize && (
         <div className="border-t border-[var(--border-subtle)] pt-4">
