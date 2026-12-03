@@ -1,17 +1,17 @@
 /** What the checker can and can't do, in plain words. The figures come from our own evaluation on several
  *  thousand held-out texts. Update them whenever the model changes. */
 export const EXPECTATIONS = [
-  { what: "Text written by AI models such as ChatGPT, Claude and Gemini", result: "Caught about 65–99% of the time", lo: 65, hi: 99, kind: "caught" as const, hard: false },
-  { what: "AI text rewritten by other humanizer tools", result: "Caught about 45–90% of the time", lo: 45, hi: 90, kind: "caught" as const, hard: false },
+  { what: "Text written by AI models such as ChatGPT, Claude and Gemini", result: "Caught about 40–99% of the time (94–100% for ChatGPT, Gemini and Claude text in our tests)", lo: 40, hi: 99, kind: "caught" as const, hard: false },
+  { what: "AI text rewritten by other humanizer tools", result: "Caught about 60–99% of the time", lo: 60, hi: 99, kind: "caught" as const, hard: false },
   { what: "Real human writing", result: "Wrongly called AI about 0–4% of the time", lo: 0, hi: 4, kind: "flagged" as const, hard: false },
-  { what: "AI text edited by a person, or rewritten to sound human", result: "Often missed: caught about 20–60% of the time", lo: 20, hi: 60, kind: "caught" as const, hard: true },
+  { what: "AI text edited by a person, or rewritten to sound human", result: "Often missed: caught about 20–75% of the time", lo: 20, hi: 75, kind: "caught" as const, hard: true },
 ];
 
 const NOTES = [
   { title: "Your text stays private", body: "It is sent over an encrypted connection to our own checker, scored, and not saved." },
   { title: "Built for English", body: "The checker is built and tested for English text only. Other languages are not supported." },
-  { title: "Edited AI text is harder", body: "AI text that a person has edited, or that a humanizer tool has rewritten to sound human, is caught less reliably: about 20\u201360% in our tests. Stories, recipes and AI-polished writing are also harder." },
-  { title: "Part-AI documents", body: "A document that is partly AI was called Mixed about 40\u201395% of the time in our tests. When only a small part is AI, it is often missed. Human writing is sometimes called Mixed, about 1 time in 60, more often for casual or glued-together text." },
+  { title: "Edited AI text is harder", body: "AI text that a person has edited, or that a humanizer tool has rewritten to sound human, is caught less reliably: about 20\u201375% in our tests, and in about 1 test in 5 it was called human. Stories, recipes and AI-polished writing are also harder." },
+  { title: "Part-AI documents", body: "A document that is partly AI was called Mixed about 80% of the time overall in our tests, from about 10% to 100% depending on the kind of text. When only a small part is AI, it is often missed. Human writing is sometimes called Mixed, about 1 time in 110, more often for casual or glued-together text (up to about 1 in 11)." },
   { title: "A guide, not a verdict", body: "A detector can be wrong in both directions. Never use a result on its own to accuse or penalise anyone." },
 ];
 

@@ -482,3 +482,46 @@ def test_pv23_unsure_with_a_likely_mix_is_called_mixed(monkeypatch):
     assert _pv23(0.7, 0.1, [0.5] * 5)["level"] == "mixed"
     monkeypatch.setattr(cs.checker_pv23, "_shares", lambda *a: {"human": 0.3, "mixed": 0.45, "ai": 0.25})
     assert _pv23(0.7, 0.1, [0.5] * 5)["level"] == "unsure"
+
+
+def _r2(score, mixed, sentence_scores, p=None):
+    payload = _payload(score=score, mixed=mixed, sentences=[{"text": f"Sentence {i}.", "p_ai": q} for i, q in enumerate(sentence_scores)])
+    payload["model"] = "ck_r2"
+    if p is not None:
+        payload["p"] = p
+    return _check(_service(_ok(payload)))
+
+
+def test_r2_matches_the_offline_tested_rules_exactly():
+    """60 held-out documents scored offline with the frozen rules: same level, same calibrated shares."""
+    import json
+    from pathlib import Path
+
+    cases = json.loads(Path(__file__).with_name("checker_r2_parity.json").read_text())
+    levels = set()
+    for case in cases:
+        p = case["p"]
+        result = _r2(case["score"], p["mixed"], case["sp"], p=p)
+        level = {"likely_human": "human", "likely_ai": "ai"}.get(result["level"], result["level"])
+        levels.add(level)
+        assert level == case["level"]
+        for key, value in case["shares"].items():
+            assert result["shares"][key] == pytest.approx(value, abs=1e-3)
+    assert {"human", "ai", "mixed"} <= levels
+
+
+def test_r2_has_its_own_sentence_colours_and_disclaimer():
+    result = _r2(0.7, 0.1, [0.05, 0.08, 0.2, 0.95, 0.97, None])
+    assert [s["label"] for s in result["sentences"]] == ["human", "human", "unsure", "unsure", "ai", "unsure"]
+    assert result["disclaimer"] == cs.DISCLAIMER_R2
+    assert cs.DISCLAIMER_R2 != cs.DISCLAIMER_PV23
+
+
+def test_r2_shares_survive_the_response_schema():
+    result = _r2(0.001, 0.0005, [0.001] * 10)
+    assert CheckResult.model_validate(result).shares.model_dump() == result["shares"]
+
+
+def test_pv23_still_uses_its_own_rules_when_r2_is_present():
+    result = _pv23(0.9, 0.02, [0.001] * 12 + [0.999] * 7)
+    assert result["level"] == "mixed" and result["disclaimer"] == cs.DISCLAIMER_PV23

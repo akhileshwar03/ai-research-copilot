@@ -12,11 +12,11 @@ const FACTS = ["Free to use", "Your text is not stored"];
 /** A real run of the model on a public-domain passage (Darwin): the scores are what it returned, and the verdict it
  *  gave was "Likely human". */
 const DEMO = [
-  { text: "When on board HMS Beagle, as naturalist, I was much struck with certain facts in the distribution of the inhabitants of South America, and in the geological relations of the present to the past inhabitants of that continent.", p: 0.011 },
-  { text: "These facts seemed to me to throw some light on the origin of species, that mystery of mysteries, as it has been called by one of our greatest philosophers.", p: 0.015 },
-  { text: "On my return home, it occurred to me, in 1837, that something might perhaps be made out on this question by patiently accumulating and reflecting on all sorts of facts which could possibly have any bearing on it.", p: 0.007 },
+  { text: "When on board HMS Beagle, as naturalist, I was much struck with certain facts in the distribution of the inhabitants of South America, and in the geological relations of the present to the past inhabitants of that continent.", p: 0.024 },
+  { text: "These facts seemed to me to throw some light on the origin of species, that mystery of mysteries, as it has been called by one of our greatest philosophers.", p: 0.024 },
+  { text: "On my return home, it occurred to me, in 1837, that something might perhaps be made out on this question by patiently accumulating and reflecting on all sorts of facts which could possibly have any bearing on it.", p: 0.02 },
 ];
-const DEMO_RESULT = { human: 0.9142, mixed: 0.036, ai: 0.0499 };
+const DEMO_RESULT = { human: 0.727, mixed: 0.1215, ai: 0.1515 };
 const FULL_TEXT = DEMO.map((s) => s.text).join(" ");
 // phase: 0 typing, 1 press Check, 2 reading, 3-5 one sentence coloured at a time, 6 verdict (held, then it starts over)
 const PHASE_MS = [0, 650, 700, 600, 600, 600, 3600];

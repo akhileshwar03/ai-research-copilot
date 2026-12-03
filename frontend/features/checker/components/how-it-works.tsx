@@ -108,7 +108,7 @@ function SentenceExample() {
   return (
     <Figure
       label="Three example sentences, each coloured by how likely the model thinks it is AI-written"
-      caption="A sentence is Human at 20% or below and AI at 99% or above; in between it is Unsure. Examples are made up."
+      caption="A sentence is Human at 8% or below and AI at 96% or above; in between it is Unsure. Examples are made up."
     >
       <ul className="space-y-2.5">
         {SAMPLE_SENTENCES.map((s) => (

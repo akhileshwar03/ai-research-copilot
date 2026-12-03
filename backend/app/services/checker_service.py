@@ -18,7 +18,7 @@ import httpx
 
 from app.core.config import get_settings
 from app.core.exceptions import AppError
-from app.services import checker_pv23
+from app.services import checker_pv23, checker_r2
 from app.services.runtime_settings import runtime_settings
 
 logger = logging.getLogger(__name__)
@@ -47,6 +47,14 @@ DISCLAIMER_PV23 = (
     "called about 1 AI text in 30 human or likely human; it is weakest on AI text that was edited or rewritten "
     "to sound human, and on documents where only a small part is AI. \"Unsure\" and \"Mixed\" mean the model "
     "could not call it one way. Do not use this result to accuse or penalise anyone."
+)
+
+# Wording for the ck_r2 model, with its own held-out figures (about 8,900 human and 7,500 AI texts).
+DISCLAIMER_R2 = (
+    "An estimate, not proof. In our tests this checker called about 1 human text in 100 AI or likely AI, and "
+    "called about 1 AI text in 20 human or likely human; it is weakest on AI text that was edited by AI or by a "
+    "person, where it misses about 1 in 5, and on documents where only a small part is AI. \"Unsure\" and "
+    "\"Mixed\" mean the model could not call it one way. Do not use this result to accuse or penalise anyone."
 )
 
 # The sentence head separates "human-origin" from "AI-origin" sentences and is strongly two-sided. On held-out
@@ -350,7 +358,10 @@ class CheckerService:
             model = str(payload.get("model", ""))
             new_rules = model.startswith(PV10_MODEL_PREFIX)
             shares = None
-            if model.startswith(checker_pv23.MODEL_PREFIX):
+            if model.startswith(checker_r2.MODEL_PREFIX):
+                level, lean, shares = checker_r2.judge(score, p, [item["ai_score"] for item in sentences])
+                verdict = _LEGACY_VERDICT[level]
+            elif model.startswith(checker_pv23.MODEL_PREFIX):
                 level, lean, shares = checker_pv23.judge(score, p, [item["ai_score"] for item in sentences])
                 verdict = _LEGACY_VERDICT[level]
             elif new_rules:
@@ -366,7 +377,10 @@ class CheckerService:
             logger.error("checker_malformed_response")
             raise _unavailable() from None
 
-        if shares is not None:
+        if shares is not None and model.startswith(checker_r2.MODEL_PREFIX):
+            cuts = (checker_r2.SENTENCE_HUMAN_MAX, checker_r2.SENTENCE_AI_MIN)
+            disclaimer = DISCLAIMER_R2
+        elif shares is not None:
             cuts = (checker_pv23.SENTENCE_HUMAN_MAX, checker_pv23.SENTENCE_AI_MIN)
             disclaimer = DISCLAIMER_PV23
         elif new_rules:

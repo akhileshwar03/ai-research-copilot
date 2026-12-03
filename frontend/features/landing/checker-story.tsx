@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { splitPercents } from "@/features/checker/verdict";
 
-/* Both pieces below show REAL runs of the checker (model ck_pv23): the scores are what the model
+/* Both pieces below show REAL runs of the checker (model ck_r2): the scores are what the model
  * returned for these exact texts, not mock numbers. Colours are fixed (not theme tokens) because the marketing
  * pages are always light. */
 
@@ -19,21 +19,21 @@ export const TONE: Record<Tone, { fill: string; text: string; mark: string; soft
 /** "Mixed" in the Human / Mixed / AI bar: its own colour, so it is not read as the orange "Unsure" of the sentences. */
 const MIXED_FILL = "#7c5cd6";
 
-export const toneOf = (p: number): Tone => (p <= 0.2 ? "human" : p >= 0.99 ? "ai" : "unsure");
+export const toneOf = (p: number): Tone => (p <= 0.08 ? "human" : p >= 0.96 ? "ai" : "unsure");
 /** A sentence is never shown as "100%". */
 const sentencePct = (p: number) => Math.min(99, Math.round(p * 100));
 const EASE = "cubic-bezier(0.23,1,0.32,1)";
 
 /** A passage that mixes a person's sentences (Darwin, public domain) with AI-sounding ones. Real scores from the model. */
 const STORY_SENTENCES = [
-  { text: "When on board HMS Beagle, as naturalist, I was much struck with certain facts in the distribution of the inhabitants of South America, and in the geological relations of the present to the past inhabitants of that continent.", p: 0.02 },
-  { text: "On my return home, it occurred to me, in 1837, that something might perhaps be made out on this question by patiently accumulating and reflecting on all sorts of facts which could possibly have any bearing on it.", p: 0.029 },
-  { text: "I hope that I may be excused for entering on these personal details, as I give them to show that I have not been hasty in coming to a decision.", p: 0.676 },
+  { text: "When on board HMS Beagle, as naturalist, I was much struck with certain facts in the distribution of the inhabitants of South America, and in the geological relations of the present to the past inhabitants of that continent.", p: 0.008 },
+  { text: "On my return home, it occurred to me, in 1837, that something might perhaps be made out on this question by patiently accumulating and reflecting on all sorts of facts which could possibly have any bearing on it.", p: 0.008 },
+  { text: "I hope that I may be excused for entering on these personal details, as I give them to show that I have not been hasty in coming to a decision.", p: 0.009 },
   { text: "Furthermore, it is important to note that careful observation plays a crucial role in advancing our understanding of the natural world.", p: 1 },
   { text: "By systematically gathering and analyzing evidence, researchers can uncover meaningful patterns and develop robust, well-supported conclusions.", p: 1 },
 ];
 const STORY_WORDS = 144;
-const STORY_RESULT = { human: 0.0183, mixed: 0.9647, ai: 0.017 };
+const STORY_RESULT = { human: 0.0001, mixed: 0.9864, ai: 0.0135 };
 
 const STEPS = [
   { label: "Paste", title: "Paste text or upload a PDF", body: "Check a passage directly, or upload a PDF and see the text we read from it first. It needs at least 60 words in 3 or more sentences, and works on English." },
@@ -221,16 +221,16 @@ export function CheckerStory() {
 
 /** The "real run of the tool" card: a faithful miniature of the result screen, with the model's actual numbers for the page's example text. */
 const EXAMPLE_SENTENCES = [
-  { text: "These facts seemed to me to throw some light on the origin of species, that mystery of mysteries, as it has been called by one of our greatest philosophers.", p: 0.007 },
+  { text: "These facts seemed to me to throw some light on the origin of species, that mystery of mysteries, as it has been called by one of our greatest philosophers.", p: 0.006 },
   { text: "On my return home, it occurred to me, in 1837, that something might perhaps be made out on this question by patiently accumulating and reflecting on all sorts of facts which could possibly have any bearing on it.", p: 0.006 },
-  { text: "After five years' work I allowed myself to speculate on the subject, and drew up some short notes.", p: 0.013 },
-  { text: "I hope that I may be excused for entering on these personal details, as I give them to show that I have not been hasty in coming to a decision.", p: 0.035 },
+  { text: "After five years' work I allowed myself to speculate on the subject, and drew up some short notes.", p: 0.005 },
+  { text: "I hope that I may be excused for entering on these personal details, as I give them to show that I have not been hasty in coming to a decision.", p: 0.004 },
   { text: "Furthermore, it is important to note that careful observation plays a crucial role in advancing our understanding of the natural world.", p: 1 },
   { text: "By systematically gathering and analyzing evidence, researchers can uncover meaningful patterns and develop robust, well-supported conclusions.", p: 1 },
   { text: "In conclusion, this thoughtful approach highlights the enduring value of patience, curiosity, and rigorous inquiry in modern science.", p: 1 },
 ];
 /** The calibrated confidence the result screen shows for this text. */
-const EXAMPLE_RESULT = { human: 0.0021, mixed: 0.9956, ai: 0.0023 };
+const EXAMPLE_RESULT = { human: 0, mixed: 0.9922, ai: 0.0078 };
 
 export function CheckerExampleCard({ label, note, accent }: { label: string; note: string; accent: string }) {
   return (

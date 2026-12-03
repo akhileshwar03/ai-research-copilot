@@ -249,7 +249,7 @@ export const TOOL_PAGES: Record<ToolSlug, ToolPageContent> = {
     faq: [
       {
         q: "How accurate is it?",
-        a: "No detector is perfect. In our own tests on several thousand texts it caught about 65\u201399% of text written by AI models and wrongly flagged about 0\u20134% of human writing as AI. It is weaker on AI text that has been edited or rewritten to sound human. The figures are in the \"What this checker can and can't do\" panel on this page.",
+        a: "No detector is perfect. In our own tests on several thousand texts it caught about 40\u201399% of text written by AI models (94\u2013100% for ChatGPT, Gemini and Claude) and wrongly flagged about 0\u20134% of human writing as AI. It is weaker on AI text that has been edited or rewritten to sound human. The figures are in the \"What this checker can and can't do\" panel on this page.",
       },
       {
         q: "Why does it sometimes say \"Unsure\"?",
@@ -261,7 +261,7 @@ export const TOOL_PAGES: Record<ToolSlug, ToolPageContent> = {
       },
       {
         q: "Can it tell if AI text was edited or run through a humanizer?",
-        a: "Sometimes. In our tests it caught about 45\u201390% of AI text rewritten by other humanizer tools, but only about 20\u201360% of AI text that had been polished or edited. That is its hardest case, and the page says so instead of hiding it.",
+        a: "Sometimes. In our tests it caught about 60\u201399% of AI text rewritten by other humanizer tools, but only about 20\u201375% of AI text that had been polished or edited. That is its hardest case, and the page says so instead of hiding it.",
       },
       {
         q: "Which AI tools does it detect?",
