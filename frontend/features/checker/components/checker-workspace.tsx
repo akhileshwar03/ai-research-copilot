@@ -180,9 +180,9 @@ export function CheckerWorkspace({ signedIn }: { signedIn: boolean }) {
             <div ref={reportRef} className="scroll-mt-4 space-y-4" aria-live="polite">
               <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
                 <div className="order-last min-w-0 lg:order-first">
-                  <AnnotatedDocument result={result} source={check.variables} />
+                  <AnnotatedDocument result={result} source={check.variables} onEdit={() => setIsEditing(true)} onNewCheck={reset} />
                 </div>
-                <ReportBand result={result} onEdit={() => setIsEditing(true)} onReset={reset} onHumanize={handoff} />
+                <ReportBand result={result} onHumanize={handoff} />
               </div>
             </div>
           ) : (

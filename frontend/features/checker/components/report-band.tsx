@@ -12,13 +12,9 @@ const BUTTON =
 /** The result at the top of the report: the verdict, the model's split, and the sentence map. */
 export function ReportBand({
   result,
-  onEdit,
-  onReset,
   onHumanize,
 }: {
   result: CheckResult;
-  onEdit: () => void;
-  onReset: () => void;
   onHumanize?: () => void;
 }) {
   const info = presentVerdict(result);
@@ -67,21 +63,13 @@ export function ReportBand({
 
       <HowItWorks />
 
-      <div className="flex flex-col gap-2 border-t border-[var(--border-subtle)] pt-4">
-        {result.verdict === "likely_ai" && onHumanize && (
+      {result.verdict === "likely_ai" && onHumanize && (
+        <div className="border-t border-[var(--border-subtle)] pt-4">
           <button type="button" onClick={onHumanize} className={BUTTON}>
             Rewrite in the Humanizer
           </button>
-        )}
-        <div className="grid grid-cols-2 gap-2">
-          <button type="button" onClick={onEdit} className={BUTTON}>
-            Edit text
-          </button>
-          <button type="button" onClick={onReset} className={BUTTON}>
-            Check another
-          </button>
         </div>
-      </div>
+      )}
     </aside>
   );
 }
